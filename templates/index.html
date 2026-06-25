@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask + MySQL Guestbook Dashboard</title>
+    <!-- Link to premium styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge">CCS3308 Virtualization & Containers</span>
+        <h1>Guestbook Dashboard</h1>
+        <p class="subtitle">Multi-tier container architecture utilizing Flask and MySQL database</p>
+    </header>
+
+    <!-- Virtualization Dashboard Metrics -->
+    <div class="dashboard">
+        <div class="metric-card">
+            <span class="metric-label">Container Hostname</span>
+            <span class="metric-value">{{ hostname }}</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Database Status</span>
+            <div class="metric-value status-indicator">
+                <span class="dot {% if db_connected %}connected{% else %}failed{% endif %}"></span>
+                <span>{% if db_connected %}Connected{% else %}Disconnected{% endif %}</span>
+            </div>
+        </div>
+        <div class="metric-card">
+            <span class="metric-label">Database Time</span>
+            <span class="metric-value">{{ db_time }}</span>
+        </div>
+    </div>
+
+    <!-- DB status message -->
+    <div style="margin-bottom: 25px; padding: 12px 18px; border-radius: 12px; font-size: 13px; border: 1px solid var(--border-color); background: rgba(30, 41, 59, 0.2); color: {% if db_connected %}#4ade80{% else %}#f87171{% endif %};">
+        <strong>Log:</strong> {{ db_status }}
+    </div>
+
+    <!-- Post to Guestbook -->
+    <section class="form-section">
+        <h2 class="form-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #a855f7;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+            Write a Message
+        </h2>
+        <form action="{{ url_for('add_message') }}" method="POST">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name..." required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="message">Your Message</label>
+                <textarea id="message" name="message" placeholder="Type your message here..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Submit Message
+            </button>
+        </form>
+    </section>
+
+    <!-- Guestbook entries -->
+    <section class="messages-section">
+        <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #6366f1;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            Guestbook Entries
+        </h2>
+        
+        {% if messages %}
+            <div class="message-list">
+                {% for msg in messages %}
+                    <div class="message-card">
+                        <div class="message-content">
+                            <span class="message-author">{{ msg.name }}</span>
+                            <span class="message-date">{{ msg.created_at }}</span>
+                            <p class="message-text">{{ msg.message }}</p>
+                        </div>
+                        <form action="{{ url_for('delete_message', message_id=msg.id) }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No messages yet. Be the first to write one above!</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+</body>
+</html>
